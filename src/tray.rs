@@ -9,8 +9,17 @@ use std::sync::{Arc, Mutex};
 #[cfg(windows)]
 use std::time::Duration;
 
+fn is_hide_tray() -> bool {
+    crate::ui_interface::get_builtin_option(keys::OPTION_HIDE_TRAY) == "Y"
+        || crate::ipc::get_options()
+            .get(keys::OPTION_HIDE_TRAY)
+            .map(|v| v == "Y")
+            .unwrap_or(false)
+}
+
 pub fn start_tray() {
-    if crate::ui_interface::get_builtin_option(keys::OPTION_HIDE_TRAY) == "Y" {
+    let hide_tray = is_hide_tray();
+    if hide_tray {
         #[cfg(not(target_os = "macos"))]
         {
             return;
@@ -20,10 +29,10 @@ pub fn start_tray() {
     #[cfg(target_os = "linux")]
     crate::server::check_zombie();
 
-    allow_err!(make_tray());
+    allow_err!(make_tray(hide_tray));
 }
 
-fn make_tray() -> hbb_common::ResultType<()> {
+fn make_tray(hide_tray: bool) -> hbb_common::ResultType<()> {
     // https://github.com/tauri-apps/tray-icon/blob/dev/examples/tao.rs
     use hbb_common::anyhow::Context;
     use tao::event_loop::{ControlFlow, EventLoopBuilder};
@@ -148,7 +157,7 @@ fn make_tray() -> hbb_common::ResultType<()> {
         if let tao::event::Event::NewEvents(tao::event::StartCause::Init) = event {
             // for fixing https://github.com/rustdesk/rustdesk/discussions/10210#discussioncomment-14600745
             // so we start tray, but not to show it
-            if crate::ui_interface::get_builtin_option(keys::OPTION_HIDE_TRAY) == "Y" {
+            if hide_tray {
                 return;
             }
             // We create the icon once the event loop is actually running

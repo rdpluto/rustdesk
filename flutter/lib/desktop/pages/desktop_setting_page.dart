@@ -1473,6 +1473,9 @@ class _SafetyState extends State<_Safety> with AutomaticKeepAliveClientMixin {
           kOptionKeepAwakeDuringIncomingSessions,
           reverse: false, enabled: enabled),
       if (bind.mainIsInstalled())
+        _OptionCheckBox(context, 'Hide tray icon', 'hide-tray',
+            reverse: false, enabled: enabled),
+      if (bind.mainIsInstalled())
         _OptionCheckBox(context, 'allow-only-conn-window-open-tip',
             'allow-only-conn-window-open',
             reverse: false, enabled: enabled),

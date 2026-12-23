@@ -3023,7 +3023,10 @@ impl Connection<'_> {
             });
             #[cfg(all(windows, feature = "flutter"))]
             std::thread::spawn(move || {
-                if crate::is_server() && !crate::check_process("--tray", false) {
+                if crate::is_server()
+                    && Config::get_option(keys::OPTION_HIDE_TRAY) != "Y"
+                    && !crate::check_process("--tray", false)
+                {
                     crate::platform::run_as_user(vec!["--tray"]).ok();
                 }
             });
